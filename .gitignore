@@ -1,0 +1,19 @@
+# Environnement virtuel
+env/
+venv/
+.venv/
+
+# Fichiers Python et Django
+__pycache__/
+*.py[cod]
+*$py.class
+*.sqlite3
+local_settings.py
+.env
+
+# PyCharm / IDE
+.idea/
+
+# Fichiers système Windows
+Thumbs.db
+Desktop.ini
