@@ -1,0 +1,147 @@
+<!-- Hérite du moule commun base.html -->
+{% extends "catalogue/base.html" %}
+
+<!-- Remplace le texte dans l'onglet du navigateur -->
+{% block title %}Catalogue - Médiathèque{% endblock %}
+
+<!-- Début du contenu qui va venir glisser dans block content de base.html -->
+{% block content %}
+<h1>Catalogue de la médiathèque</h1>
+<p>Consultez la liste des médias disponibles (lecture seule).</p>
+
+<!-- SECTION Livres -->
+
+<h2>Livres</h2>
+<table>
+    <!-- En-tête du tableau (noms des colonnes) -->
+    <thead>
+        <tr>
+            <th>Titre</th>
+            <th>Auteur</th>
+            <th>Statut</th>
+        </tr>
+    </thead>
+
+    <!-- Corps du tableau (lignes générées dynamiquement) -->
+    <tbody>
+        {% for livre in livres %}
+            <tr>
+                <td>{{ livre.nom }}</td>
+
+                <td>{{ livre.auteur }}</td>
+
+                <td>
+                    {% if livre.disponible %}
+                        Disponible
+                    {% else %}
+                        Indisponible
+                    {% endif %}
+                </td>
+            </tr>
+        <!-- S'exécute uniquement si la liste livres est vide en bdd -->
+        {% empty %}
+            <tr>
+                <!-- colspan="3" fusionne les 3 colonnes pour que le message prenne toute la largeur -->
+                <td colspan="3">Aucun livre enregistré.</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<!-- SECTION Dvd -->
+
+<h2>DVD</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Titre</th>
+            <th>Réalisateur</th>
+            <th>Statut</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for dvd in dvds %}
+            <tr>
+                <td>{{ dvd.nom }}</td>
+                <td>{{ dvd.realisateur }}</td>
+                <td>
+                    {% if dvd.disponible %}
+                        Disponible
+                    {% else %}
+                        Indisponible
+                    {% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="3">Aucun DVD enregistré.</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<!-- SECTION Cd -->
+
+<h2>CD</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Titre</th>
+            <th>Artiste</th>
+            <th>Statut</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {# Même logique de boucle avec la liste "cds" #}
+        {% for cd in cds %}
+            <tr>
+                <td>{{ cd.nom }}</td>
+                <td>{{ cd.artiste }}</td>
+                <td>
+                    {% if cd.disponible %}
+                        Disponible
+                    {% else %}
+                        Indisponible
+                    {% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="3">Aucun CD enregistré.</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<!-- SECTION Jeux de plateau -->
+
+<h2>Jeux de plateau</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Nom</th>
+            <th>Créateur</th>
+            <th>Disponibilité</th>
+        </tr>
+    </thead>
+    <tbody>
+        {# Boucle sur la liste "jeux" envoyée par views.py #}
+        {% for jeu in jeux %}
+            <tr>
+                <td>{{ jeu.nom }}</td>
+                <td>{{ jeu.createur }}</td>
+                <!-- Pas de if ici car d'après tes règles métier, un jeu n'est jamais empruntable -->
+                <td>Consultation sur place uniquement</td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="3">Aucun jeu enregistré.</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<!-- Fin du contenu à injecter dans base.html -->
+{% endblock %}

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Médiathèque{% endblock %}</title>
+    <!-- CDN, CSS tout prêt chargé depuis Internet - Librairie Pico.css -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+</head>
+<body>
+<header class="container">
+    <nav>
+        <ul>
+            <li>Médiathèque</li>
+        </ul>
+        <ul>
+            <li>
+                <a href="{% url 'catalogue_membre' %}">Espace Membre</a>
+            </li>
+            <li>
+                <a href="/admin/">Admin</a>
+            </li>
+        </ul>
+    </nav>
+</header>
+
+<main class="container">
+    <!-- équivalent de v-if="messages.length > 0", vérifie si la vue Python a envoyé un message -->
+    {% if messages %}
+        <!-- équivalent de v-for="message in messages" -->
+        {% for message in messages %}
+            <article>{{ message }}</article>
+        {% endfor %}
+    {% endif %}
+
+    <!-- chaque page viendra injecter son propre contenu comme les tableaux de livres, Dvd,... -->
+    {% block content %}{% endblock %}
+</main>
+
+</body>
+</html>
