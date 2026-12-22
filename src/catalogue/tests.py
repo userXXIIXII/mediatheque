@@ -1,6 +1,8 @@
 from django.test import TestCase
 from datetime import date, timedelta
 from .models import Emprunteur, Livre, Dvd, Cd, JeuDePlateau
+from django.urls import reverse
+
 
 class CatalogueModelsTest(TestCase):
 
@@ -81,3 +83,38 @@ class CatalogueModelsTest(TestCase):
         with self.assertRaises(ValueError):
             self.dvd.emprunter(self.emprunteur)
         self.assertTrue(self.emprunteur.bloque)
+
+class CreerMembreViewTest(TestCase):
+
+    # Vérifier que la page s'affiche correctement quand on l'ouvre
+    def test_get_affiche_le_formulaire(self):
+        # Simule une visite sur l'URL dont le name est 'creerMembre'
+        response = self.client.get(reverse('creerMembre'))
+        #Vérifie que la page répond bien "200 OK" sans erreur
+        self.assertEqual(response.status_code, 200)
+        # Vérifie que Django a utilisé le bon template HTML
+        self.assertTemplateUsed(response, 'catalogue/bibliothecaire/creerMembre.html')
+
+    # Vérifier qu'un formulaire bien rempli crée le membre et redirige vers le menuBibliothecaire
+    def test_post_valide_cree_un_membre_actif_et_redirige(self):
+        # Simule l'envoi du formulaire avec le nom Alice
+        response = self.client.post(reverse('creerMembre'), {'nom': 'Alice'})
+        # Vérifie que l'utilisateur est redirigé vers le menu
+        self.assertRedirects(response, reverse('menuBibliothecaire'))
+        # Vérifie qu'il y a exactement 1 membre dans la base de données de test
+        self.assertEqual(Emprunteur.objects.count(), 1)
+        # Récupère ce premier membre enregistré en base
+        membre = Emprunteur.objects.first()
+        # Vérifie que son nom est Alice comme créé au debut du test
+        self.assertEqual(membre.nom, 'Alice')
+        # Vérifie que le membre est par défaut actif
+        self.assertFalse(membre.bloque)
+
+    # Vérifier qu'un formulaire vide ne crée rien en base -> POST invalide
+    def test_post_invalide_ne_cree_pas_de_membre(self):
+        # Simule l'envoi du formulaire vide
+        response = self.client.post(reverse('creerMembre'), {'nom': ''})
+        # Vérifie qu'on reste sur la page du formulaire avec le code 200 sans redirection
+        self.assertEqual(response.status_code, 200)
+        # Vérifie qu'aucun membre a été ajouté
+        self.assertEqual(Emprunteur.objects.count(), 0)
