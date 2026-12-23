@@ -1,4 +1,4 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from .models import Livre, Dvd, Cd, JeuDePlateau, Emprunteur
 from .forms import EmprunteurForm
 
@@ -30,3 +30,10 @@ def creerMembre(request):
     else:
         form = EmprunteurForm()
     return render(request, 'catalogue/bibliothecaire/creerMembre.html', {'form': form})
+
+def supprimerMembre(request, membre_id):
+    membre = get_object_or_404(Emprunteur, id=membre_id) #récupère le membre ou renvoie une erreur 404 si ID n'existe pas
+    if request.method == 'POST':
+        membre.delete()
+        return redirect('menuBibliothecaire')
+    return render(request, 'catalogue/bibliothecaire/supprimerMembre.html', {'membre': membre})

@@ -118,3 +118,26 @@ class CreerMembreViewTest(TestCase):
         self.assertEqual(response.status_code, 200)
         # Vérifie qu'aucun membre a été ajouté
         self.assertEqual(Emprunteur.objects.count(), 0)
+
+class SupprimerMembreViewTest(TestCase):
+    # Crée un membre directement en base de test
+    def setUp(self):
+        self.membre = Emprunteur.objects.create(nom="Sinatra")
+
+   # Vérifie l'ouverture de la page de confirmation (GET) sans supprimer
+    def test_get_affiche_confirmation_sans_supprimer(self):
+        response = self.client.get(reverse('supprimerMembre', args=[self.membre.id]))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'catalogue/bibliothecaire/supprimerMembre.html')
+        self.assertEqual(Emprunteur.objects.count(), 1)
+
+    # Confirmer en POST supprime le membre et redirige
+    def test_post_supprime_membre_et_redirige(self):
+        response = self.client.post(reverse('supprimerMembre', args=[self.membre.id]))
+        self.assertRedirects(response, reverse('menuBibliothecaire'))
+        self.assertEqual(Emprunteur.objects.count(), 0)
+
+    # un ID qui n'existe pas renvoie bien une 404
+    def test_id_inexistant_renvoie_404(self):
+        response = self.client.get(reverse('supprimerMembre', args=[999]))
+        self.assertEqual(response.status_code, 404)
