@@ -6,4 +6,5 @@ urlpatterns = [
     path('bibliothecaire/', views.menuBibliothecaire, name="menuBibliothecaire"),
     path("bibliothecaire/membres/creer/", views.creerMembre, name="creerMembre"),
     path('bibliothecaire/membres/<int:membre_id>/supprimer/', views.supprimerMembre, name="supprimerMembre"),
+    path('bibliothecaire/membres/<int:membre_id>/modifier/', views.modifierMembre, name="modifierMembre"),
 ]

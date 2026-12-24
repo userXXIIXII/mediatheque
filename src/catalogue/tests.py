@@ -141,3 +141,24 @@ class SupprimerMembreViewTest(TestCase):
     def test_id_inexistant_renvoie_404(self):
         response = self.client.get(reverse('supprimerMembre', args=[999]))
         self.assertEqual(response.status_code, 404)
+
+class ModifierMembreViewTest(TestCase):
+
+    def setUp(self):
+        self.membre = Emprunteur.objects.create(nom="Sinatra")
+
+    def test_get_affiche_formulaire_prerempli(self):
+        response = self.client.get(reverse('modifierMembre', args=[self.membre.id]))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'catalogue/bibliothecaire/modifierMembre.html')
+        self.assertContains(response, 'Sinatra')
+
+    def test_post_modifie_membre_et_redirige(self):
+        response = self.client.post(reverse('modifierMembre', args=[self.membre.id]), {'nom': 'Django', 'bloque': True})
+        self.membre.refresh_from_db()
+        self.assertEqual(self.membre.nom, 'Django')
+        self.assertTrue(self.membre.bloque)
+
+    def test_id_inexistant_renvoie_404(self):
+        response = self.client.get(reverse('modifierMembre', args=[999]))
+        self.assertEqual(response.status_code, 404)

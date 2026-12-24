@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from .models import Livre, Dvd, Cd, JeuDePlateau, Emprunteur
-from .forms import EmprunteurForm
+from .forms import EmprunteurForm, EmprunteurModifierForm
 
 def menuMembre(request):
     context = {
@@ -37,3 +37,16 @@ def supprimerMembre(request, membre_id):
         membre.delete()
         return redirect('menuBibliothecaire')
     return render(request, 'catalogue/bibliothecaire/supprimerMembre.html', {'membre': membre})
+
+def modifierMembre(request, membre_id):
+    membre = get_object_or_404(Emprunteur, id=membre_id)
+    if request.method == 'POST':
+        # instance=membre dit à Django de mettre à jour ce membre au lieu d'en créer un nouveau
+        form = EmprunteurModifierForm(request.POST, instance=membre)
+        if form.is_valid():
+            form.save()
+            return redirect('menuBibliothecaire')
+    else:
+        # en GET préremplit le formulaire avec les données actuelles du membre
+        form = EmprunteurModifierForm(instance=membre)
+    return render(request, 'catalogue/bibliothecaire/modifierMembre.html', {'form': form, 'membre': membre})

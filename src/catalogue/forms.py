@@ -7,3 +7,8 @@ class EmprunteurForm(forms.ModelForm):
         fields = [
             'nom'
         ]
+
+class EmprunteurModifierForm(forms.ModelForm):
+    class Meta:
+        model = Emprunteur
+        fields = ['nom', 'bloque']

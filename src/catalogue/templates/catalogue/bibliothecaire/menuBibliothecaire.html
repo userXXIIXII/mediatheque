@@ -34,7 +34,7 @@
                     {% endif %}
                 </td>
                 <td>
-                    <a href="#">Modifier</a>
+                    <a href="{% url 'modifierMembre' membre.id %}" role="button">Modifier</a>
                 </td>
                 <td>
                     <a href="{% url 'supprimerMembre' membre.id %}" role="button" class="secondary">Supprimer</a>
