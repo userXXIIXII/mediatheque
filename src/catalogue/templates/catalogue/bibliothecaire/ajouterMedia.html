@@ -1,0 +1,14 @@
+{% extends "catalogue/base.html" %}
+
+{% block title %}{{ titre }} - Médiathèque{% endblock %}
+
+{% block content %}
+<h1>{{ titre }}</h1>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Enregistrer</button>
+    <a href="{% url 'menuBibliothecaire' %}" role="button" class="secondary">Annuler</a>
+</form>
+{% endblock %}

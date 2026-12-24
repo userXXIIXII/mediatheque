@@ -162,3 +162,51 @@ class ModifierMembreViewTest(TestCase):
     def test_id_inexistant_renvoie_404(self):
         response = self.client.get(reverse('modifierMembre', args=[999]))
         self.assertEqual(response.status_code, 404)
+
+class AjouterMediaViewTest(TestCase):
+    # afficher le formulaire d'ajout d'un livre (GET)
+    def test_get_affiche_formulaire_livre(self):
+        response = self.client.get(reverse('ajouterLivre'))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'catalogue/bibliothecaire/ajouterMedia.html')
+        self.assertContains(response, 'Ajouter un Livre')
+
+    # créer un livre valide (POST)
+    def test_post_ajoute_livre_et_redirige(self):
+        response = self.client.post(
+            reverse('ajouterLivre'),
+            {'nom': 'Dune', 'auteur': 'Frank Herbert'},
+        )
+        self.assertRedirects(response, reverse('menuBibliothecaire'))
+        self.assertEqual(Livre.objects.count(), 1)
+        livre = Livre.objects.first()
+        self.assertEqual(livre.nom, 'Dune')
+        self.assertEqual(livre.auteur, 'Frank Herbert')
+        self.assertTrue(livre.disponible)
+
+    # créer un DVD valide (POST)
+    def test_post_ajoute_dvd_et_redirige(self):
+        response = self.client.post(
+            reverse('ajouterDvd'),
+            {'nom': 'Inception', 'realisateur': 'Christopher Nolan'},
+        )
+        self.assertRedirects(response, reverse('menuBibliothecaire'))
+        self.assertEqual(Dvd.objects.count(), 1)
+
+    # créer un CD valide (POST)
+    def test_post_ajoute_cd_et_redirige(self):
+        response = self.client.post(
+            reverse('ajouterCd'),
+            {'nom': 'Random Access Memories', 'artiste': 'Daft Punk'},
+        )
+        self.assertRedirects(response, reverse('menuBibliothecaire'))
+        self.assertEqual(Cd.objects.count(), 1)
+
+    # créer un jeu de plateau valide (POST)
+    def test_post_ajoute_jeu_et_redirige(self):
+        response = self.client.post(
+            reverse('ajouterJeu'),
+            {'nom': 'Catan', 'createur': 'Klaus Teuber'},
+        )
+        self.assertRedirects(response, reverse('menuBibliothecaire'))
+        self.assertEqual(JeuDePlateau.objects.count(), 1)

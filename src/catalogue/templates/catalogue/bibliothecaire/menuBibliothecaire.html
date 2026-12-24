@@ -51,7 +51,12 @@
 <!-- Section Médias -->
 
 <h2>Liste des médias</h2>
-<p><a href="#" role="button">+ Ajouter un média</a></p>
+<div>
+    <a href="{% url 'ajouterLivre' %}" role="button">+ Livre</a>
+    <a href="{% url 'ajouterDvd' %}" role="button">+ DVD</a>
+    <a href="{% url 'ajouterCd' %}" role="button">+ CD</a>
+    <a href="{% url 'ajouterJeu' %}" role="button">+ Jeu de plateau</a>
+</div>
 
 <h3>Livres</h3>
 <table>

@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from .models import Livre, Dvd, Cd, JeuDePlateau, Emprunteur
-from .forms import EmprunteurForm, EmprunteurModifierForm
+from .forms import EmprunteurForm, EmprunteurModifierForm, LivreForm, DvdForm, CdForm, JeuDePlateauForm
 
 def menuMembre(request):
     context = {
@@ -50,3 +50,30 @@ def modifierMembre(request, membre_id):
         # en GET préremplit le formulaire avec les données actuelles du membre
         form = EmprunteurModifierForm(instance=membre)
     return render(request, 'catalogue/bibliothecaire/modifierMembre.html', {'form': form, 'membre': membre})
+
+def ajouterMedia(request, form_class, titre):
+    if request.method == 'POST':
+        form = form_class(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('menuBibliothecaire')
+    else:
+        form = form_class()
+
+    return render(
+        request,
+        'catalogue/bibliothecaire/ajouterMedia.html',
+        {'form': form, 'titre': titre},
+    )
+
+def ajouterLivre(request):
+    return ajouterMedia(request, LivreForm, 'Ajouter un Livre')
+
+def ajouterDvd(request):
+    return ajouterMedia(request, DvdForm, 'Ajouter un Dvd')
+
+def ajouterCd(request):
+    return ajouterMedia(request, CdForm, 'Ajouter un Cd')
+
+def ajouterJeu(request):
+    return ajouterMedia(request, JeuDePlateauForm, 'Ajouter un Jeu')
