@@ -81,6 +81,9 @@
                         <a href="#">Rendre</a>
                     {% endif %}
                 </td>
+                <td>
+                    <a href="{% url 'supprimerLivre' livre.id %}" role="button">Supprimer</a>
+                </td>
             </tr>
         {% empty %}
             <tr><td colspan="4">Aucun livre enregistré.</td></tr>
@@ -110,6 +113,9 @@
                     {% else %}
                         <a href="#">Rendre</a>
                     {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'supprimerDvd' dvd.id %}" role="button">Supprimer</a>
                 </td>
             </tr>
         {% empty %}
@@ -141,6 +147,9 @@
                         <a href="#">Rendre</a>
                     {% endif %}
                 </td>
+                <td>
+                    <a href="{% url 'supprimerCd' cd.id %}" role="button">Supprimer</a>
+                </td>
             </tr>
         {% empty %}
             <tr><td colspan="4">Aucun CD enregistré.</td></tr>
@@ -163,6 +172,9 @@
                 <td>{{ jeu.nom }}</td>
                 <td>{{ jeu.createur }}</td>
                 <td>Consultation sur place uniquement</td>
+                <td>
+                    <a href="{% url 'supprimerJeu' jeu.id %}" role="button">Supprimer</a>
+                </td>
             </tr>
         {% empty %}
             <tr><td colspan="3">Aucun jeu enregistré.</td></tr>

@@ -1,0 +1,15 @@
+{% extends "catalogue/base.html" %}
+
+{% block title %}Supprimer un média - Médiathèque{% endblock %}
+
+{% block content %}
+<h1>Confirmer la suppression</h1>
+
+<p>Es-tu sûr de vouloir supprimer {{ type_media }} : <strong>{{ media.nom }}</strong> ?</p>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Oui, supprimer</button>
+    <a href="{% url 'menuBibliothecaire' %}" role="button" class="secondary">Annuler</a>
+</form>
+{% endblock %}

@@ -210,3 +210,45 @@ class AjouterMediaViewTest(TestCase):
         )
         self.assertRedirects(response, reverse('menuBibliothecaire'))
         self.assertEqual(JeuDePlateau.objects.count(), 1)
+
+class SupprimerMediaViewTest(TestCase):
+    def setUp(self):
+        self.livre = Livre.objects.create(nom='Dune', auteur='Frank Herbert')
+        self.dvd = Dvd.objects.create(nom='Inception', realisateur='Christopher Nolan')
+        self.cd = Cd.objects.create(nom='Random Access Memories', artiste='Daft Punk')
+        self.jeu = JeuDePlateau.objects.create(nom='Catan', createur='Klaus Teuber')
+
+    # GET affiche bien la page de confirmation sans supprimer
+
+    def test_get_affiche_confirmation(self):
+        response = self.client.get(reverse('supprimerLivre', args=[self.livre.id]))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'catalogue/bibliothecaire/supprimerMedia.html')
+        self.assertContains(response, 'Dune')
+        self.assertEqual(Livre.objects.count(), 1)
+
+    # POST supprime chaque média et redirige
+
+    def test_post_supprime_livre_et_redirige(self):
+        response = self.client.post(reverse('supprimerLivre', args=[self.livre.id]))
+        self.assertRedirects(response, reverse('menuBibliothecaire'))
+        self.assertEqual(Livre.objects.count(), 0)
+
+    def test_post_supprime_dvd_et_redirige(self):
+        response = self.client.post(reverse('supprimerDvd', args=[self.dvd.id]))
+        self.assertRedirects(response, reverse('menuBibliothecaire'))
+        self.assertEqual(Dvd.objects.count(), 0)
+
+    def test_post_supprime_cd_et_redirige(self):
+        response = self.client.post(reverse('supprimerCd', args=[self.cd.id]))
+        self.assertRedirects(response, reverse('menuBibliothecaire'))
+        self.assertEqual(Cd.objects.count(), 0)
+
+    def test_post_supprime_jeu_et_redirige(self):
+        response = self.client.post(reverse('supprimerJeu', args=[self.jeu.id]))
+        self.assertRedirects(response, reverse('menuBibliothecaire'))
+        self.assertEqual(JeuDePlateau.objects.count(), 0)
+
+    def test_id_inexistant_renvoie_404(self):
+        response = self.client.get(reverse('supprimerLivre', args=[999]))
+        self.assertEqual(response.status_code, 404)

@@ -77,3 +77,32 @@ def ajouterCd(request):
 
 def ajouterJeu(request):
     return ajouterMedia(request, JeuDePlateauForm, 'Ajouter un Jeu')
+
+def supprimerMedia(request, model_class, media_id, type_media):
+    media = get_object_or_404(model_class, id=media_id)
+
+    if request.method == 'POST':
+        media.delete()
+        return redirect('menuBibliothecaire')
+
+    return render(
+        request,
+        'catalogue/bibliothecaire/supprimerMedia.html',
+        {'media': media, 'type_media': type_media},
+    )
+
+
+def supprimerLivre(request, media_id):
+    return supprimerMedia(request, Livre, media_id, "ce livre")
+
+
+def supprimerDvd(request, media_id):
+    return supprimerMedia(request, Dvd, media_id, "ce DVD")
+
+
+def supprimerCd(request, media_id):
+    return supprimerMedia(request, Cd, media_id, "ce CD")
+
+
+def supprimerJeu(request, media_id):
+    return supprimerMedia(request, JeuDePlateau, media_id, "ce jeu de plateau")
