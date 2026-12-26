@@ -1,0 +1,14 @@
+{% extends "catalogue/base.html" %}
+
+{% block title %}Modifier un membre - Médiathèque{% endblock %}
+
+{% block content %}
+<h1>Modifier le membre : {{ membre.nom }}</h1>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Enregistrer les modifications</button>
+    <a href="{% url 'menuBibliothecaire' %}" role="button" class="secondary">Annuler</a>
+</form>
+{% endblock %}

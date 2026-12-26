@@ -1,0 +1,184 @@
+{% extends "catalogue/base.html" %}
+
+{% block title %}Espace Bibliothécaire - Médiathèque{% endblock %}
+
+{% block content %}
+
+<h1>Espace Bibliothécaire</h1>
+
+<!-- SECTION Membre -->
+
+<h2>Liste des membres</h2>
+<p>
+    <a href="{% url 'creerMembre' %}" role="button">+ Créer un membre</a>
+</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Nom</th>
+            <th>Statut</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for membre in membres %}
+            <tr>
+                <td>{{ membre.nom }}</td>
+                <td>
+                    {% if membre.bloque %}
+                        Bloqué
+                    {% else %}
+                        Actif
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'modifierMembre' membre.id %}" role="button">Modifier</a>
+                </td>
+                <td>
+                    <a href="{% url 'supprimerMembre' membre.id %}" role="button" class="secondary">Supprimer</a>
+                </td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="3">Aucun membre enregistré.</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<!-- Section Médias -->
+
+<h2>Liste des médias</h2>
+<div>
+    <a href="{% url 'ajouterLivre' %}" role="button">+ Livre</a>
+    <a href="{% url 'ajouterDvd' %}" role="button">+ DVD</a>
+    <a href="{% url 'ajouterCd' %}" role="button">+ CD</a>
+    <a href="{% url 'ajouterJeu' %}" role="button">+ Jeu de plateau</a>
+</div>
+
+<h3>Livres</h3>
+<table>
+    <thead>
+        <tr>
+            <th>Titre</th>
+            <th>Auteur</th>
+            <th>Statut</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for livre in livres %}
+            <tr>
+                <td>{{ livre.nom }}</td>
+                <td>{{ livre.auteur }}</td>
+                <td>{% if livre.disponible %}Disponible{% else %}Emprunté{% endif %}</td>
+                <td>
+                    {% if livre.disponible %}
+                        <a href="{% url 'emprunterLivre' livre.id %}" role="button">Emprunter</a>
+                    {% else %}
+                        <a href="{% url 'rendreLivre' livre.id %}" role="button">Rendre</a>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'supprimerLivre' livre.id %}" role="button">Supprimer</a>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="4">Aucun livre enregistré.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>DVD</h3>
+<table>
+    <thead>
+        <tr>
+            <th>Titre</th>
+            <th>Réalisateur</th>
+            <th>Statut</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for dvd in dvds %}
+            <tr>
+                <td>{{ dvd.nom }}</td>
+                <td>{{ dvd.realisateur }}</td>
+                <td>{% if dvd.disponible %}Disponible{% else %}Emprunté{% endif %}</td>
+                <td>
+                    {% if dvd.disponible %}
+                        <a href="{% url 'emprunterDvd' dvd.id %}">Emprunter</a>
+                    {% else %}
+                        <a href="{% url 'rendreDvd' dvd.id %}" role="button">Rendre</a>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'supprimerDvd' dvd.id %}" role="button">Supprimer</a>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="4">Aucun DVD enregistré.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>CD</h3>
+<table>
+    <thead>
+        <tr>
+            <th>Titre</th>
+            <th>Artiste</th>
+            <th>Statut</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for cd in cds %}
+            <tr>
+                <td>{{ cd.nom }}</td>
+                <td>{{ cd.artiste }}</td>
+                <td>{% if cd.disponible %}Disponible{% else %}Emprunté{% endif %}</td>
+                <td>
+                    {% if cd.disponible %}
+                        <a href="{% url 'emprunterCd' cd.id %}">Emprunter</a>
+                    {% else %}
+                        <a href="{% url 'rendreCd' cd.id %}" role="button">Rendre</a>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'supprimerCd' cd.id %}" role="button">Supprimer</a>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="4">Aucun CD enregistré.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>Jeux de plateau</h3>
+<table>
+    <thead>
+        <tr>
+            <th>Nom</th>
+            <th>Créateur</th>
+            <th>Disponibilité</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for jeu in jeux %}
+            <tr>
+                <td>{{ jeu.nom }}</td>
+                <td>{{ jeu.createur }}</td>
+                <td>Consultation sur place uniquement</td>
+                <td>
+                    <a href="{% url 'supprimerJeu' jeu.id %}" role="button">Supprimer</a>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="3">Aucun jeu enregistré.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

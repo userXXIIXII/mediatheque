@@ -1,0 +1,18 @@
+{% extends "catalogue/base.html" %}
+
+{% block title %}Emprunter un média - Médiathèque{% endblock %}
+
+{% block content %}
+<h1>Emprunter : {{ media.nom }}</h1>
+
+{% if erreur %}
+    <p style="color: red;"><strong>{{ erreur }}</strong></p>
+{% endif %}
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Valider l'emprunt</button>
+    <a href="{% url 'menuBibliothecaire' %}" role="button" class="secondary">Annuler</a>
+</form>
+{% endblock %}

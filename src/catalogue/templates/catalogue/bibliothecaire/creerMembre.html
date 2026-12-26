@@ -1,0 +1,16 @@
+{% extends "catalogue/base.html" %}
+
+{% block title %}Créer un membre - Médiathèque{% endblock %}
+
+{% block content %}
+<h1>Créer un membre</h1>
+
+<form method="post">
+    <!-- Jeton sercret unique pour la protection, évitant d'autres sites ouvert d'envoyer de fausse requêtes -->
+    {% csrf_token %}
+    <!-- Raccourci Django qui prend l'objet form et génère tout le HTML des champs entourés de balises p -->
+    {{ form.as_p }}
+    <button type="submit">Enregistrer</button>
+    <a href="{% url 'menuBibliothecaire' %}" role="button" class="secondary">Annuler</a>
+</form>
+{% endblock %}
