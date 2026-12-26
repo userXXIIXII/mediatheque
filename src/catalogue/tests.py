@@ -306,3 +306,55 @@ class EmprunterMediaViewTest(TestCase):
     def test_id_inexistant_renvoie_404(self):
         response = self.client.get(reverse('emprunterLivre', args=[999]))
         self.assertEqual(response.status_code, 404)
+
+class RendreMediaViewTest(TestCase):
+    def setUp(self):
+        self.membre = Emprunteur.objects.create(nom='Dupont', bloque=False)
+        self.livre = Livre.objects.create(nom='Dune', auteur='Frank Herbert')
+        self.dvd = Dvd.objects.create(nom='Inception', realisateur='Christopher Nolan')
+        self.cd = Cd.objects.create(nom='RAM', artiste='Daft Punk')
+
+        # On emprunte les médias pour tester leur retour
+        self.livre.emprunter(self.membre)
+        self.dvd.emprunter(self.membre)
+        self.cd.emprunter(self.membre)
+
+    # GET affiche bien la page de confirmation sans rendre le média
+    def test_get_affiche_confirmation(self):
+        response = self.client.get(reverse('rendreLivre', args=[self.livre.id]))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'catalogue/bibliothecaire/rendreMedia.html')
+        self.assertContains(response, 'Dune')
+        self.assertContains(response, 'Dupont')
+        self.livre.refresh_from_db()
+        self.assertFalse(self.livre.disponible)
+
+    # POST rend bien le livre et redirige
+    def test_post_rend_livre_et_redirige(self):
+        response = self.client.post(reverse('rendreLivre', args=[self.livre.id]))
+        self.assertRedirects(response, reverse('menuBibliothecaire'))
+        self.livre.refresh_from_db()
+        self.assertTrue(self.livre.disponible)
+        self.assertIsNone(self.livre.emprunteur)
+        self.assertIsNone(self.livre.date_emprunt)
+
+    # POST rend bien un DVD
+    def test_post_rend_dvd_et_redirige(self):
+        response = self.client.post(reverse('rendreDvd', args=[self.dvd.id]))
+        self.assertRedirects(response, reverse('menuBibliothecaire'))
+        self.dvd.refresh_from_db()
+        self.assertTrue(self.dvd.disponible)
+        self.assertIsNone(self.dvd.emprunteur)
+
+    # POST rend bien un CD
+    def test_post_rend_cd_et_redirige(self):
+        response = self.client.post(reverse('rendreCd', args=[self.cd.id]))
+        self.assertRedirects(response, reverse('menuBibliothecaire'))
+        self.cd.refresh_from_db()
+        self.assertTrue(self.cd.disponible)
+        self.assertIsNone(self.cd.emprunteur)
+
+    # un ID inexistant renvoie une 404
+    def test_id_inexistant_renvoie_404(self):
+        response = self.client.get(reverse('rendreLivre', args=[999]))
+        self.assertEqual(response.status_code, 404)

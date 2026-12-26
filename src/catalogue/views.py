@@ -139,3 +139,28 @@ def emprunterDvd(request, media_id):
 
 def emprunterCd(request, media_id):
     return emprunterMedia(request, Cd, media_id)
+
+
+def rendreMedia(request, model_class, media_id):
+    media = get_object_or_404(model_class, id=media_id)
+
+    if request.method == 'POST':
+        media.rendre()
+        return redirect('menuBibliothecaire')
+
+    return render(
+        request,
+        'catalogue/bibliothecaire/rendreMedia.html',
+        {'media': media},
+    )
+
+def rendreLivre(request, media_id):
+    return rendreMedia(request, Livre, media_id)
+
+
+def rendreDvd(request, media_id):
+    return rendreMedia(request, Dvd, media_id)
+
+
+def rendreCd(request, media_id):
+    return rendreMedia(request, Cd, media_id)

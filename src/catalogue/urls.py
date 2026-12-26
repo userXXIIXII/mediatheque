@@ -22,4 +22,8 @@ urlpatterns = [
     path("bibliothecaire/medias/livre/<int:media_id>/emprunter/", views.emprunterLivre, name="emprunterLivre"),
     path("bibliothecaire/medias/dvd/<int:media_id>/emprunter/", views.emprunterDvd, name="emprunterDvd"),
     path("bibliothecaire/medias/cd/<int:media_id>/emprunter/", views.emprunterCd, name="emprunterCd"),
+
+    path("bibliothecaire/medias/livre/<int:media_id>/rendre/", views.rendreLivre, name="rendreLivre"),
+    path("bibliothecaire/medias/dvd/<int:media_id>/rendre/", views.rendreDvd, name="rendreDvd"),
+    path("bibliothecaire/medias/cd/<int:media_id>/rendre/", views.rendreCd, name="rendreCd"),
 ]
