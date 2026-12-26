@@ -33,3 +33,11 @@ class JeuDePlateauForm(forms.ModelForm):
     class Meta:
         model = JeuDePlateau
         fields = ['nom', 'createur']
+
+# Pas forms.ModelForm mais forms.Form car il n'est lié à aucune table et n'a pas de méthode form.save()
+# Il sert uniquement à récupérer et valider des données
+class EmpruntForm(forms.Form):
+    emprunteur = forms.ModelChoiceField(
+        queryset=Emprunteur.objects.all(),
+        label="Choisir un membre",
+    )

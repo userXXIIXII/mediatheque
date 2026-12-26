@@ -252,3 +252,57 @@ class SupprimerMediaViewTest(TestCase):
     def test_id_inexistant_renvoie_404(self):
         response = self.client.get(reverse('supprimerLivre', args=[999]))
         self.assertEqual(response.status_code, 404)
+
+class EmprunterMediaViewTest(TestCase):
+    def setUp(self):
+        self.membre = Emprunteur.objects.create(nom='Dupont', bloque=False)
+        self.membre_bloque = Emprunteur.objects.create(nom='Martin', bloque=True)
+        self.livre = Livre.objects.create(nom='Dune', auteur='Frank Herbert')
+        self.dvd = Dvd.objects.create(nom='Inception', realisateur='Christopher Nolan')
+        self.cd = Cd.objects.create(nom='RAM', artiste='Daft Punk')
+
+    # GET affiche bien le formulaire d'emprunt
+    def test_get_affiche_formulaire(self):
+        response = self.client.get(reverse('emprunterLivre', args=[self.livre.id]))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'catalogue/bibliothecaire/emprunterMedia.html')
+        self.assertContains(response, 'Dune')
+        self.assertContains(response, 'Dupont')
+
+    # POST valide emprunte le média et redirige
+    def test_post_emprunte_livre_et_redirige(self):
+        response = self.client.post(
+            reverse('emprunterLivre', args=[self.livre.id]),
+            {'emprunteur': self.membre.id},
+        )
+        self.assertRedirects(response, reverse('menuBibliothecaire'))
+        self.livre.refresh_from_db()
+        self.assertFalse(self.livre.disponible)
+        self.assertEqual(self.livre.emprunteur, self.membre)
+        self.assertIsNotNone(self.livre.date_emprunt)
+
+    # un membre bloqué ne peut pas emprunter (affiche l'erreur)
+    def test_post_membre_bloque_affiche_erreur(self):
+        response = self.client.post(
+            reverse('emprunterLivre', args=[self.livre.id]),
+            {'emprunteur': self.membre_bloque.id},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "bloqué")
+        self.livre.refresh_from_db()
+        self.assertTrue(self.livre.disponible)
+
+    # un média déjà emprunté renvoie une erreur
+    def test_post_media_deja_emprunte_affiche_erreur(self):
+        self.livre.emprunter(self.membre)
+        response = self.client.post(
+            reverse('emprunterLivre', args=[self.livre.id]),
+            {'emprunteur': self.membre.id},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "déjà emprunté")
+
+    # un ID inexistant renvoie une 404
+    def test_id_inexistant_renvoie_404(self):
+        response = self.client.get(reverse('emprunterLivre', args=[999]))
+        self.assertEqual(response.status_code, 404)

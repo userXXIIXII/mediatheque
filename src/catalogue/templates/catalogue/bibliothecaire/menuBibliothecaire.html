@@ -76,7 +76,7 @@
                 <td>{% if livre.disponible %}Disponible{% else %}Emprunté{% endif %}</td>
                 <td>
                     {% if livre.disponible %}
-                        <a href="#">Emprunter</a>
+                        <a href="{% url 'emprunterLivre' livre.id %}" role="button">Emprunter</a>
                     {% else %}
                         <a href="#">Rendre</a>
                     {% endif %}
@@ -109,7 +109,7 @@
                 <td>{% if dvd.disponible %}Disponible{% else %}Emprunté{% endif %}</td>
                 <td>
                     {% if dvd.disponible %}
-                        <a href="#">Emprunter</a>
+                        <a href="{% url 'emprunterDvd' dvd.id %}">Emprunter</a>
                     {% else %}
                         <a href="#">Rendre</a>
                     {% endif %}
@@ -142,7 +142,7 @@
                 <td>{% if cd.disponible %}Disponible{% else %}Emprunté{% endif %}</td>
                 <td>
                     {% if cd.disponible %}
-                        <a href="#">Emprunter</a>
+                        <a href="{% url 'emprunterCd' cd.id %}">Emprunter</a>
                     {% else %}
                         <a href="#">Rendre</a>
                     {% endif %}

@@ -18,4 +18,8 @@ urlpatterns = [
     path("bibliothecaire/medias/dvd/<int:media_id>/supprimer/", views.supprimerDvd, name="supprimerDvd"),
     path("bibliothecaire/medias/cd/<int:media_id>/supprimer/", views.supprimerCd, name="supprimerCd"),
     path("bibliothecaire/medias/jeu/<int:media_id>/supprimer/", views.supprimerJeu, name="supprimerJeu"),
+
+    path("bibliothecaire/medias/livre/<int:media_id>/emprunter/", views.emprunterLivre, name="emprunterLivre"),
+    path("bibliothecaire/medias/dvd/<int:media_id>/emprunter/", views.emprunterDvd, name="emprunterDvd"),
+    path("bibliothecaire/medias/cd/<int:media_id>/emprunter/", views.emprunterCd, name="emprunterCd"),
 ]

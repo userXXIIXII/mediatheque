@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from .models import Livre, Dvd, Cd, JeuDePlateau, Emprunteur
-from .forms import EmprunteurForm, EmprunteurModifierForm, LivreForm, DvdForm, CdForm, JeuDePlateauForm
+from .forms import EmprunteurForm, EmprunteurModifierForm, EmpruntForm, LivreForm, DvdForm, CdForm, JeuDePlateauForm
 
 def menuMembre(request):
     context = {
@@ -106,3 +106,36 @@ def supprimerCd(request, media_id):
 
 def supprimerJeu(request, media_id):
     return supprimerMedia(request, JeuDePlateau, media_id, "ce jeu de plateau")
+
+def emprunterMedia(request, model_class, media_id):
+    media = get_object_or_404(model_class, id=media_id)
+    erreur = None
+
+    if request.method == 'POST':
+        form = EmpruntForm(request.POST)
+        if form.is_valid():
+            emprunteur = form.cleaned_data['emprunteur']
+            try:
+                media.emprunter(emprunteur)
+                return redirect('menuBibliothecaire')
+            except ValueError as e:
+                erreur = str(e)
+    else:
+        form = EmpruntForm()
+
+    return render(
+        request,
+        'catalogue/bibliothecaire/emprunterMedia.html',
+        {'form': form, 'media': media, 'erreur': erreur},
+    )
+
+def emprunterLivre(request, media_id):
+    return emprunterMedia(request, Livre, media_id)
+
+
+def emprunterDvd(request, media_id):
+    return emprunterMedia(request, Dvd, media_id)
+
+
+def emprunterCd(request, media_id):
+    return emprunterMedia(request, Cd, media_id)
