@@ -6,6 +6,12 @@
 
 <h1>Espace Bibliothécaire</h1>
 
+<!-- Deconnexion via POSR pour des raisons de sécurité, DJango exige une déconnexion via un formulaire -->
+<form method="post" action="{% url 'deconnexion' %}">
+    {% csrf_token %}
+    <button type="submit" class="secondary">Déconnexion</button>
+</form>
+
 <!-- SECTION Membre -->
 
 <h2>Liste des membres</h2>
