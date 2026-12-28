@@ -3,6 +3,10 @@ from django.contrib.auth.decorators import login_required
 from .models import Livre, Dvd, Cd, JeuDePlateau, Emprunteur
 from .forms import EmprunteurForm, EmprunteurModifierForm, EmpruntForm, LivreForm, DvdForm, CdForm, JeuDePlateauForm
 
+import logging
+
+logger = logging.getLogger('mediatheque')
+
 def menuMembre(request):
     context = {
         'livres': Livre.objects.all(),
@@ -29,6 +33,7 @@ def creerMembre(request):
         form = EmprunteurForm(request.POST)
         if form.is_valid():
             form.save()     #fait l'équivalent d'un INSERT INTO en base MySQL
+            logger.info("Création du membre %s (ID : %s", membre.nom, membre.id)
             return redirect('menuBibliothecaire')
     else:
         form = EmprunteurForm()
@@ -39,6 +44,7 @@ def supprimerMembre(request, membre_id):
     membre = get_object_or_404(Emprunteur, id=membre_id) #récupère le membre ou renvoie une erreur 404 si ID n'existe pas
     if request.method == 'POST':
         membre.delete()
+        logger.info("Suppression du membre %s (ID : %s)", membre.nom, membre.id)
         return redirect('menuBibliothecaire')
     return render(request, 'catalogue/bibliothecaire/supprimerMembre.html', {'membre': membre})
 
@@ -50,6 +56,7 @@ def modifierMembre(request, membre_id):
         form = EmprunteurModifierForm(request.POST, instance=membre)
         if form.is_valid():
             form.save()
+            logger.info("Modification du membre %s (ID : %s)", membre.nom, membre.id)
             return redirect('menuBibliothecaire')
     else:
         # en GET préremplit le formulaire avec les données actuelles du membre
@@ -62,6 +69,7 @@ def ajouterMedia(request, form_class, titre):
         form = form_class(request.POST)
         if form.is_valid():
             form.save()
+            logger.info("Ajout du média %s (ID : %s)", media.nom, media.id)
             return redirect('menuBibliothecaire')
     else:
         form = form_class()
@@ -94,6 +102,7 @@ def supprimerMedia(request, model_class, media_id, type_media):
 
     if request.method == 'POST':
         media.delete()
+        logger.info("Suppression du média %s (ID : %s)", media.nom, media.id)
         return redirect('menuBibliothecaire')
 
     return render(
@@ -131,6 +140,7 @@ def emprunterMedia(request, model_class, media_id):
             emprunteur = form.cleaned_data['emprunteur']
             try:
                 media.emprunter(emprunteur)
+                logger.info("Emprunt du média %s par %s", media.nom, emprunteur.nom)
                 return redirect('menuBibliothecaire')
             except ValueError as e:
                 erreur = str(e)
