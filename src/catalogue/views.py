@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
 from .models import Livre, Dvd, Cd, JeuDePlateau, Emprunteur
 from .forms import EmprunteurForm, EmprunteurModifierForm, EmpruntForm, LivreForm, DvdForm, CdForm, JeuDePlateauForm
 
@@ -11,6 +12,7 @@ def menuMembre(request):
     }
     return render(request, 'catalogue/membre/menuMembre.html', context)
 
+@login_required
 def menuBibliothecaire(request):
     context = {
         'membres': Emprunteur.objects.all(),
@@ -21,6 +23,7 @@ def menuBibliothecaire(request):
     }
     return render(request, 'catalogue/bibliothecaire/menuBibliothecaire.html', context)
 
+@login_required
 def creerMembre(request):
     if request.method == 'POST':
         form = EmprunteurForm(request.POST)
@@ -31,6 +34,7 @@ def creerMembre(request):
         form = EmprunteurForm()
     return render(request, 'catalogue/bibliothecaire/creerMembre.html', {'form': form})
 
+@login_required
 def supprimerMembre(request, membre_id):
     membre = get_object_or_404(Emprunteur, id=membre_id) #récupère le membre ou renvoie une erreur 404 si ID n'existe pas
     if request.method == 'POST':
@@ -38,6 +42,7 @@ def supprimerMembre(request, membre_id):
         return redirect('menuBibliothecaire')
     return render(request, 'catalogue/bibliothecaire/supprimerMembre.html', {'membre': membre})
 
+@login_required
 def modifierMembre(request, membre_id):
     membre = get_object_or_404(Emprunteur, id=membre_id)
     if request.method == 'POST':
@@ -51,6 +56,7 @@ def modifierMembre(request, membre_id):
         form = EmprunteurModifierForm(instance=membre)
     return render(request, 'catalogue/bibliothecaire/modifierMembre.html', {'form': form, 'membre': membre})
 
+@login_required
 def ajouterMedia(request, form_class, titre):
     if request.method == 'POST':
         form = form_class(request.POST)
@@ -66,18 +72,23 @@ def ajouterMedia(request, form_class, titre):
         {'form': form, 'titre': titre},
     )
 
+@login_required
 def ajouterLivre(request):
     return ajouterMedia(request, LivreForm, 'Ajouter un Livre')
 
+@login_required
 def ajouterDvd(request):
     return ajouterMedia(request, DvdForm, 'Ajouter un Dvd')
 
+@login_required
 def ajouterCd(request):
     return ajouterMedia(request, CdForm, 'Ajouter un Cd')
 
+@login_required
 def ajouterJeu(request):
     return ajouterMedia(request, JeuDePlateauForm, 'Ajouter un Jeu')
 
+@login_required
 def supprimerMedia(request, model_class, media_id, type_media):
     media = get_object_or_404(model_class, id=media_id)
 
@@ -92,21 +103,24 @@ def supprimerMedia(request, model_class, media_id, type_media):
     )
 
 
+@login_required
 def supprimerLivre(request, media_id):
     return supprimerMedia(request, Livre, media_id, "ce livre")
 
 
+@login_required
 def supprimerDvd(request, media_id):
     return supprimerMedia(request, Dvd, media_id, "ce DVD")
 
-
+@login_required
 def supprimerCd(request, media_id):
     return supprimerMedia(request, Cd, media_id, "ce CD")
 
-
+@login_required
 def supprimerJeu(request, media_id):
     return supprimerMedia(request, JeuDePlateau, media_id, "ce jeu de plateau")
 
+@login_required
 def emprunterMedia(request, model_class, media_id):
     media = get_object_or_404(model_class, id=media_id)
     erreur = None
@@ -129,18 +143,19 @@ def emprunterMedia(request, model_class, media_id):
         {'form': form, 'media': media, 'erreur': erreur},
     )
 
+@login_required
 def emprunterLivre(request, media_id):
     return emprunterMedia(request, Livre, media_id)
 
-
+@login_required
 def emprunterDvd(request, media_id):
     return emprunterMedia(request, Dvd, media_id)
 
-
+@login_required
 def emprunterCd(request, media_id):
     return emprunterMedia(request, Cd, media_id)
 
-
+@login_required
 def rendreMedia(request, model_class, media_id):
     media = get_object_or_404(model_class, id=media_id)
 
@@ -154,13 +169,14 @@ def rendreMedia(request, model_class, media_id):
         {'media': media},
     )
 
+@login_required
 def rendreLivre(request, media_id):
     return rendreMedia(request, Livre, media_id)
 
-
+@login_required
 def rendreDvd(request, media_id):
     return rendreMedia(request, Dvd, media_id)
 
-
+@login_required
 def rendreCd(request, media_id):
     return rendreMedia(request, Cd, media_id)

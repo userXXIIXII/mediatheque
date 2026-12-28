@@ -2,6 +2,7 @@ from django.test import TestCase
 from datetime import date, timedelta
 from .models import Emprunteur, Livre, Dvd, Cd, JeuDePlateau
 from django.urls import reverse
+from django.contrib.auth.models import User
 
 
 class CatalogueModelsTest(TestCase):
@@ -86,6 +87,10 @@ class CatalogueModelsTest(TestCase):
 
 class CreerMembreViewTest(TestCase):
 
+    def setUp(self):
+        self.user = User.objects.create_user(username="biblio", password="password123")
+        self.client.force_login(self.user)
+
     # Vérifier que la page s'affiche correctement quand on l'ouvre
     def test_get_affiche_le_formulaire(self):
         # Simule une visite sur l'URL dont le name est 'creerMembre'
@@ -122,6 +127,8 @@ class CreerMembreViewTest(TestCase):
 class SupprimerMembreViewTest(TestCase):
     # Crée un membre directement en base de test
     def setUp(self):
+        self.user = User.objects.create_user(username="biblio", password="password123")
+        self.client.force_login(self.user)
         self.membre = Emprunteur.objects.create(nom="Sinatra")
 
    # Vérifie l'ouverture de la page de confirmation (GET) sans supprimer
@@ -145,6 +152,8 @@ class SupprimerMembreViewTest(TestCase):
 class ModifierMembreViewTest(TestCase):
 
     def setUp(self):
+        self.user = User.objects.create_user(username="biblio", password="password123")
+        self.client.force_login(self.user)
         self.membre = Emprunteur.objects.create(nom="Sinatra")
 
     def test_get_affiche_formulaire_prerempli(self):
@@ -164,6 +173,11 @@ class ModifierMembreViewTest(TestCase):
         self.assertEqual(response.status_code, 404)
 
 class AjouterMediaViewTest(TestCase):
+
+    def setUp(self):
+        self.user = User.objects.create_user(username="biblio", password="password123")
+        self.client.force_login(self.user)
+
     # afficher le formulaire d'ajout d'un livre (GET)
     def test_get_affiche_formulaire_livre(self):
         response = self.client.get(reverse('ajouterLivre'))
@@ -213,6 +227,8 @@ class AjouterMediaViewTest(TestCase):
 
 class SupprimerMediaViewTest(TestCase):
     def setUp(self):
+        self.user = User.objects.create_user(username="biblio", password="password123")
+        self.client.force_login(self.user)
         self.livre = Livre.objects.create(nom='Dune', auteur='Frank Herbert')
         self.dvd = Dvd.objects.create(nom='Inception', realisateur='Christopher Nolan')
         self.cd = Cd.objects.create(nom='Random Access Memories', artiste='Daft Punk')
@@ -255,6 +271,8 @@ class SupprimerMediaViewTest(TestCase):
 
 class EmprunterMediaViewTest(TestCase):
     def setUp(self):
+        self.user = User.objects.create_user(username="biblio", password="password123")
+        self.client.force_login(self.user)
         self.membre = Emprunteur.objects.create(nom='Dupont', bloque=False)
         self.membre_bloque = Emprunteur.objects.create(nom='Martin', bloque=True)
         self.livre = Livre.objects.create(nom='Dune', auteur='Frank Herbert')
@@ -309,6 +327,8 @@ class EmprunterMediaViewTest(TestCase):
 
 class RendreMediaViewTest(TestCase):
     def setUp(self):
+        self.user = User.objects.create_user(username="biblio", password="password123")
+        self.client.force_login(self.user)
         self.membre = Emprunteur.objects.create(nom='Dupont', bloque=False)
         self.livre = Livre.objects.create(nom='Dune', auteur='Frank Herbert')
         self.dvd = Dvd.objects.create(nom='Inception', realisateur='Christopher Nolan')
@@ -358,3 +378,32 @@ class RendreMediaViewTest(TestCase):
     def test_id_inexistant_renvoie_404(self):
         response = self.client.get(reverse('rendreLivre', args=[999]))
         self.assertEqual(response.status_code, 404)
+
+class AuthentificationTest(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="biblio_test",
+            password="password123"
+        )
+
+    def test_acces_bibliothecaire_sans_connexion_redirige(self):
+        # Un visiteur non connecté doit être redirigé vers /connexion/
+        response = self.client.get(reverse("menuBibliothecaire"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("connexion"), response.url)
+
+    def test_connexion_identifiants_valides(self):
+        # Un bibliothécaire avec de bons identifiants accède au menu
+        response = self.client.post(
+            reverse("connexion"),
+            {"username": "biblio_test", "password": "password123"},
+            follow=True,
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "catalogue/bibliothecaire/menuBibliothecaire.html")
+
+    def test_deconnexion(self):
+        # La déconnexion redirige vers la page de connexion
+        self.client.force_login(self.user)
+        response = self.client.post(reverse("deconnexion"))
+        self.assertRedirects(response, reverse("connexion"))

@@ -1,4 +1,5 @@
 from django.urls import path
+from django.contrib.auth import views as auth_views
 from . import views
 
 urlpatterns = [
@@ -26,4 +27,7 @@ urlpatterns = [
     path("bibliothecaire/medias/livre/<int:media_id>/rendre/", views.rendreLivre, name="rendreLivre"),
     path("bibliothecaire/medias/dvd/<int:media_id>/rendre/", views.rendreDvd, name="rendreDvd"),
     path("bibliothecaire/medias/cd/<int:media_id>/rendre/", views.rendreCd, name="rendreCd"),
+
+    path("connexion/", auth_views.LoginView.as_view(template_name="catalogue/connexion.html"), name="connexion"),
+    path("deconnexion/", auth_views.LogoutView.as_view(), name="deconnexion"),
 ]
