@@ -378,3 +378,32 @@ class RendreMediaViewTest(TestCase):
     def test_id_inexistant_renvoie_404(self):
         response = self.client.get(reverse('rendreLivre', args=[999]))
         self.assertEqual(response.status_code, 404)
+
+class AuthentificationTest(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="biblio_test",
+            password="password123"
+        )
+
+    def test_acces_bibliothecaire_sans_connexion_redirige(self):
+        # Un visiteur non connecté doit être redirigé vers /connexion/
+        response = self.client.get(reverse("menuBibliothecaire"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("connexion"), response.url)
+
+    def test_connexion_identifiants_valides(self):
+        # Un bibliothécaire avec de bons identifiants accède au menu
+        response = self.client.post(
+            reverse("connexion"),
+            {"username": "biblio_test", "password": "password123"},
+            follow=True,
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "catalogue/bibliothecaire/menuBibliothecaire.html")
+
+    def test_deconnexion(self):
+        # La déconnexion redirige vers la page de connexion
+        self.client.force_login(self.user)
+        response = self.client.post(reverse("deconnexion"))
+        self.assertRedirects(response, reverse("connexion"))
