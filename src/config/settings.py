@@ -115,3 +115,46 @@ MAILERS = {
 LOGIN_URL = "connexion"
 LOGIN_REDIRECT_URL = "menuBibliothecaire"
 LOGOUT_REDIRECT_URL = "connexion"
+
+# Config pour les logs
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False, # empêche de désactiver les logs internes de DJango
+    # A quoi ressemble le message
+    'formatters': {
+        'verbose': {
+            # format du message
+            # niveau de message, date et heure, nom du fichier Python concerné, texte que j'écris dans logger.info()
+            'format': '{levelname} {asctime} {module} {message}',
+            'style': '{',
+        },
+    },
+    # Où envoyer les logs
+    'handlers': {
+        # affiche le log en direct dans le terminal
+        'console': {
+            'class': 'logging.StreamHandler',
+            'formatter': 'verbose',
+        },
+        # écrit et sauvegarde dans le fichier mediatheque.log
+        'file': {
+            'class': 'logging.FileHandler',
+            'filename': BASE_DIR / 'mediatheque.log',
+            'formatter': 'verbose',
+            # pour que les accents français
+            'encoding': 'utf-8',
+        },
+    },
+    # Qui écoute et quoi enregistrer
+    'loggers': {
+        # mediatheque declaré comme logger
+        'mediatheque': {
+            # chemins de ces messages
+            'handlers': ['console', 'file'],
+            # le seuil minimum d'enregistrement, à partir de INFO à CRITICAL
+            'level': 'INFO',
+            # autorise le message à remonter aussi vers les loggers parents si besoin
+            'propagate': True,
+        },
+    },
+}
