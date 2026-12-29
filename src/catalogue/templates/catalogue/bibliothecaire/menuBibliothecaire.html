@@ -4,15 +4,22 @@
 
 {% block content %}
 
+<!-- ========================================== -->
+<!-- 1. EN-TÊTE & DÉCONNEXION                   -->
+<!-- ========================================== -->
+
 <h1>Espace Bibliothécaire</h1>
 
-<!-- Deconnexion via POSR pour des raisons de sécurité, DJango exige une déconnexion via un formulaire -->
+<!-- Déconnexion via POST : requis par Django pour des raisons de sécurité (CSRF) -->
 <form method="post" action="{% url 'deconnexion' %}">
     {% csrf_token %}
     <button type="submit" class="secondary">Déconnexion</button>
 </form>
 
-<!-- SECTION Membre -->
+
+<!-- ========================================== -->
+<!-- 2. GESTION DES MEMBRES                     -->
+<!-- ========================================== -->
 
 <h2>Liste des membres</h2>
 <p>
@@ -24,21 +31,14 @@
         <tr>
             <th>Nom</th>
             <th>Statut</th>
-            <th>Actions</th>
+            <th colspan="2">Actions</th>
         </tr>
     </thead>
-
     <tbody>
         {% for membre in membres %}
             <tr>
                 <td>{{ membre.nom }}</td>
-                <td>
-                    {% if membre.bloque %}
-                        Bloqué
-                    {% else %}
-                        Actif
-                    {% endif %}
-                </td>
+                <td>{% if membre.bloque %}Bloqué{% else %}Actif{% endif %}</td>
                 <td>
                     <a href="{% url 'modifierMembre' membre.id %}" role="button">Modifier</a>
                 </td>
@@ -48,13 +48,16 @@
             </tr>
         {% empty %}
             <tr>
-                <td colspan="3">Aucun membre enregistré.</td>
+                <td colspan="4">Aucun membre enregistré.</td>
             </tr>
         {% endfor %}
     </tbody>
 </table>
 
-<!-- Section Médias -->
+
+<!-- ========================================== -->
+<!-- 3. GESTION DES MÉDIAS                      -->
+<!-- ========================================== -->
 
 <h2>Liste des médias</h2>
 <div>
@@ -64,6 +67,7 @@
     <a href="{% url 'ajouterJeu' %}" role="button">+ Jeu de plateau</a>
 </div>
 
+<!-- --- Livres --- -->
 <h3>Livres</h3>
 <table>
     <thead>
@@ -71,7 +75,7 @@
             <th>Titre</th>
             <th>Auteur</th>
             <th>Statut</th>
-            <th>Action</th>
+            <th colspan="2">Actions</th>
         </tr>
     </thead>
     <tbody>
@@ -88,15 +92,16 @@
                     {% endif %}
                 </td>
                 <td>
-                    <a href="{% url 'supprimerLivre' livre.id %}" role="button">Supprimer</a>
+                    <a href="{% url 'supprimerLivre' livre.id %}" role="button" class="secondary">Supprimer</a>
                 </td>
             </tr>
         {% empty %}
-            <tr><td colspan="4">Aucun livre enregistré.</td></tr>
+            <tr><td colspan="5">Aucun livre enregistré.</td></tr>
         {% endfor %}
     </tbody>
 </table>
 
+<!-- --- DVD --- -->
 <h3>DVD</h3>
 <table>
     <thead>
@@ -104,7 +109,7 @@
             <th>Titre</th>
             <th>Réalisateur</th>
             <th>Statut</th>
-            <th>Action</th>
+            <th colspan="2">Actions</th>
         </tr>
     </thead>
     <tbody>
@@ -115,21 +120,22 @@
                 <td>{% if dvd.disponible %}Disponible{% else %}Emprunté{% endif %}</td>
                 <td>
                     {% if dvd.disponible %}
-                        <a href="{% url 'emprunterDvd' dvd.id %}">Emprunter</a>
+                        <a href="{% url 'emprunterDvd' dvd.id %}" role="button">Emprunter</a>
                     {% else %}
                         <a href="{% url 'rendreDvd' dvd.id %}" role="button">Rendre</a>
                     {% endif %}
                 </td>
                 <td>
-                    <a href="{% url 'supprimerDvd' dvd.id %}" role="button">Supprimer</a>
+                    <a href="{% url 'supprimerDvd' dvd.id %}" role="button" class="secondary">Supprimer</a>
                 </td>
             </tr>
         {% empty %}
-            <tr><td colspan="4">Aucun DVD enregistré.</td></tr>
+            <tr><td colspan="5">Aucun DVD enregistré.</td></tr>
         {% endfor %}
     </tbody>
 </table>
 
+<!-- --- CD --- -->
 <h3>CD</h3>
 <table>
     <thead>
@@ -137,7 +143,7 @@
             <th>Titre</th>
             <th>Artiste</th>
             <th>Statut</th>
-            <th>Action</th>
+            <th colspan="2">Actions</th>
         </tr>
     </thead>
     <tbody>
@@ -148,21 +154,22 @@
                 <td>{% if cd.disponible %}Disponible{% else %}Emprunté{% endif %}</td>
                 <td>
                     {% if cd.disponible %}
-                        <a href="{% url 'emprunterCd' cd.id %}">Emprunter</a>
+                        <a href="{% url 'emprunterCd' cd.id %}" role="button">Emprunter</a>
                     {% else %}
                         <a href="{% url 'rendreCd' cd.id %}" role="button">Rendre</a>
                     {% endif %}
                 </td>
                 <td>
-                    <a href="{% url 'supprimerCd' cd.id %}" role="button">Supprimer</a>
+                    <a href="{% url 'supprimerCd' cd.id %}" role="button" class="secondary">Supprimer</a>
                 </td>
             </tr>
         {% empty %}
-            <tr><td colspan="4">Aucun CD enregistré.</td></tr>
+            <tr><td colspan="5">Aucun CD enregistré.</td></tr>
         {% endfor %}
     </tbody>
 </table>
 
+<!-- --- Jeux de plateau --- -->
 <h3>Jeux de plateau</h3>
 <table>
     <thead>
@@ -170,6 +177,7 @@
             <th>Nom</th>
             <th>Créateur</th>
             <th>Disponibilité</th>
+            <th>Action</th>
         </tr>
     </thead>
     <tbody>
@@ -179,12 +187,13 @@
                 <td>{{ jeu.createur }}</td>
                 <td>Consultation sur place uniquement</td>
                 <td>
-                    <a href="{% url 'supprimerJeu' jeu.id %}" role="button">Supprimer</a>
+                    <a href="{% url 'supprimerJeu' jeu.id %}" role="button" class="secondary">Supprimer</a>
                 </td>
             </tr>
         {% empty %}
-            <tr><td colspan="3">Aucun jeu enregistré.</td></tr>
+            <tr><td colspan="4">Aucun jeu enregistré.</td></tr>
         {% endfor %}
     </tbody>
 </table>
+
 {% endblock %}
