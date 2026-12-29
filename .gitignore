@@ -17,3 +17,5 @@ local_settings.py
 # Fichiers système Windows
 Thumbs.db
 Desktop.ini
+
+*.log
