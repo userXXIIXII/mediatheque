@@ -1,32 +1,34 @@
-from django.db import models
 from datetime import date, timedelta
 
-# models.Model dit à Django de transformer cette classe en table MySQL
+from django.db import models
+
+
+# ==========================================
+# 1. EMPRUNTEUR (Membres & règles d'emprunt)
+# ==========================================
+
 class Emprunteur(models.Model):
+    """Représente un membre de la médiathèque pouvant emprunter des médias."""
+
     nom = models.CharField(max_length=150)
     bloque = models.BooleanField(default=False)
 
-    # def __str__(self)... dit à Django d'afficher le nom de la personne dans le back-office
     def __str__(self):
         return self.nom
 
-    # Fonction qui récupère les médias déjà empruntés par cet emprunteur (self)
-
     def emprunts_en_cours(self):
+        """Retourne la liste de tous les médias actuellement empruntés par ce membre."""
         livres = list(self.livre_set.all())
         dvds = list(self.dvd_set.all())
         cds = list(self.cd_set.all())
         return livres + dvds + cds
 
-    # Fonction qui compte le nombre de médias empruntés
-
     def nombre_emprunts(self):
-        # len() => fonction pour compter le nombre d'éléments dans une liste
+        """Compte le nombre total de médias empruntés en cours."""
         return len(self.emprunts_en_cours())
 
-    # Fonction qui vérifie si un média est emprunté depuis plus de 7 jours
-
     def verifier_retards(self):
+        """Bloque le membre s'il possède un média emprunté depuis plus de 7 jours."""
         limite = date.today() - timedelta(days=7)
         for media in self.emprunts_en_cours():
             if media.date_emprunt and media.date_emprunt < limite:
@@ -35,9 +37,8 @@ class Emprunteur(models.Model):
                 return True
         return False
 
-    # Fonction qui vérifie qu'un emprunteur peut emprunter
-
     def peut_emprunter(self):
+        """Vérifie si le membre est actif et sous la limite de 3 emprunts."""
         self.verifier_retards()
         if self.bloque:
             return False
@@ -46,8 +47,13 @@ class Emprunteur(models.Model):
         return True
 
 
-# CLASSE PAS EMPRUNTABLE
+# ==========================================
+# 2. MÉDIA NON EMPRUNTABLE
+# ==========================================
+
 class JeuDePlateau(models.Model):
+    """Jeu de plateau consultable sur place uniquement (non empruntable)."""
+
     nom = models.CharField(max_length=150)
     createur = models.CharField(max_length=150)
 
@@ -55,60 +61,59 @@ class JeuDePlateau(models.Model):
         return self.nom
 
 
-# LES MEDIAS EMPRUNTABLES
-# CLASSE MERE MEDIA
+# ==========================================
+# 3. MÉDIAS EMPRUNTABLES (Classe mère)
+# ==========================================
+
 class Media(models.Model):
+    """Classe abstraite regroupant les champs et la logique communs aux médias empruntables."""
+
     nom = models.CharField(max_length=150)
     date_emprunt = models.DateField(null=True, blank=True)
     disponible = models.BooleanField(default=True)
-
-    # Relie ce média à un Emprunteur
     emprunteur = models.ForeignKey(
         Emprunteur,
-        on_delete=models.SET_NULL,  # en supprimant l'emprunteur, le livre n'est pas supprimé avec lui
+        on_delete=models.SET_NULL,  # Conserve le média si l'emprunteur est supprimé
         null=True,
-        blank=True
+        blank=True,
     )
 
-    # Dit à Django que Media est juste un modèle de base pour partager les colonnes, ne crée pas de table Media dans MySQL
     class Meta:
+        # Modèle de base uniquement : aucune table 'Media' n'est créée en base
         abstract = True
 
     def __str__(self):
         return self.nom
 
-    # Fonction pour emprunter un média
-
-    # Dès que emprunter() est appelée sur un Livre, Cd ou Dvd, elle vérifie la disponibilité puis remplit les 3 champs et sauvegarde.
     def emprunter(self, emprunteur):
+        """Vérifie les règles métier puis enregistre l'emprunt en base."""
         if not self.disponible:
             raise ValueError("Ce média est déjà emprunté.")
 
-        # Vérifie si l'emprunteur a un retard
         emprunteur.verifier_retards()
         if emprunteur.bloque:
             raise ValueError("Cet emprunteur est bloqué et ne peut pas emprunter.")
 
-        # Vérifie si l'emprunteur a dèjà 3 médias
         if emprunteur.nombre_emprunts() >= 3:
             raise ValueError("Cet emprunteur a déjà atteint la limite de 3 emprunts.")
 
-        # Les 3 champs remplis après vérification, met à jour la fiche du média (self) dans la table SQL
         self.emprunteur = emprunteur
         self.disponible = False
         self.date_emprunt = date.today()
         self.save()
 
-    # Fonction pour rendre un média
-
     def rendre(self):
+        """Réinitialise les champs d'emprunt pour rendre le média de nouveau disponible."""
         self.emprunteur = None
         self.disponible = True
         self.date_emprunt = None
         self.save()
 
 
-# CLASSES FILLES DE MEDIA
+# ==========================================
+# 4. MÉDIAS EMPRUNTABLES (Classes filles)
+# ==========================================
+
 class Livre(Media):
     auteur = models.CharField(max_length=150)
 

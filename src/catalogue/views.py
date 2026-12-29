@@ -226,4 +226,31 @@ def emprunterCd(request, media_id):
 
 @login_required
 def rendreMedia(request, model_class, media_id):
-    """Vue
+    """Vue générique de retour (Livres, DVD, CD uniquement)."""
+    media = get_object_or_404(model_class, id=media_id)
+
+    if request.method == 'POST':
+        media.rendre()
+        logger.info("Retour du média %s", media.nom)
+        return redirect('menuBibliothecaire')
+
+    return render(
+        request,
+        'catalogue/bibliothecaire/rendreMedia.html',
+        {'media': media},
+    )
+
+
+@login_required
+def rendreLivre(request, media_id):
+    return rendreMedia(request, Livre, media_id)
+
+
+@login_required
+def rendreDvd(request, media_id):
+    return rendreMedia(request, Dvd, media_id)
+
+
+@login_required
+def rendreCd(request, media_id):
+    return rendreMedia(request, Cd, media_id)
