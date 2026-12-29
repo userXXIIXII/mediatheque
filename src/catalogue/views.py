@@ -32,8 +32,8 @@ def creerMembre(request):
     if request.method == 'POST':
         form = EmprunteurForm(request.POST)
         if form.is_valid():
-            form.save()     #fait l'équivalent d'un INSERT INTO en base MySQL
-            logger.info("Création du membre %s (ID : %s", membre.nom, membre.id)
+            membre = form.save()     #fait l'équivalent d'un INSERT INTO en base MySQL
+            logger.info("Création du membre %s (ID : %s)", membre.nom, membre.id)
             return redirect('menuBibliothecaire')
     else:
         form = EmprunteurForm()
@@ -43,8 +43,8 @@ def creerMembre(request):
 def supprimerMembre(request, membre_id):
     membre = get_object_or_404(Emprunteur, id=membre_id) #récupère le membre ou renvoie une erreur 404 si ID n'existe pas
     if request.method == 'POST':
-        membre.delete()
         logger.info("Suppression du membre %s (ID : %s)", membre.nom, membre.id)
+        membre.delete()
         return redirect('menuBibliothecaire')
     return render(request, 'catalogue/bibliothecaire/supprimerMembre.html', {'membre': membre})
 
@@ -68,7 +68,7 @@ def ajouterMedia(request, form_class, titre):
     if request.method == 'POST':
         form = form_class(request.POST)
         if form.is_valid():
-            form.save()
+            media = form.save()
             logger.info("Ajout du média %s (ID : %s)", media.nom, media.id)
             return redirect('menuBibliothecaire')
     else:
@@ -101,8 +101,8 @@ def supprimerMedia(request, model_class, media_id, type_media):
     media = get_object_or_404(model_class, id=media_id)
 
     if request.method == 'POST':
-        media.delete()
         logger.info("Suppression du média %s (ID : %s)", media.nom, media.id)
+        media.delete()
         return redirect('menuBibliothecaire')
 
     return render(
@@ -129,6 +129,7 @@ def supprimerCd(request, media_id):
 def supprimerJeu(request, media_id):
     return supprimerMedia(request, JeuDePlateau, media_id, "ce jeu de plateau")
 
+
 @login_required
 def emprunterMedia(request, model_class, media_id):
     media = get_object_or_404(model_class, id=media_id)
@@ -144,6 +145,7 @@ def emprunterMedia(request, model_class, media_id):
                 return redirect('menuBibliothecaire')
             except ValueError as e:
                 erreur = str(e)
+                logger.warning("Refus d'emprunt pour %s par %s : %s", media.nom, emprunteur.nom, erreur)
     else:
         form = EmpruntForm()
 
@@ -165,12 +167,14 @@ def emprunterDvd(request, media_id):
 def emprunterCd(request, media_id):
     return emprunterMedia(request, Cd, media_id)
 
+
 @login_required
 def rendreMedia(request, model_class, media_id):
     media = get_object_or_404(model_class, id=media_id)
 
     if request.method == 'POST':
         media.rendre()
+        logger.info("Retour du média %s", media.nom)
         return redirect('menuBibliothecaire')
 
     return render(
