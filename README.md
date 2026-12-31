@@ -46,8 +46,8 @@ python manage.py createsuperuser
 python manage.py runserver
 
 Accès :
-- Espace public : http://127.0.0.1:8000/
-- Espace bibliothécaire : http://127.0.0.1:8000/bibliothecaire/
+- Espace public (Espace par default): http://127.0.0.1:8000/
+- Espace bibliothécaire (Espace accessible via l'authentification): http://127.0.0.1:8000/bibliothecaire/ 
 
 ## Lancer les tests
 
